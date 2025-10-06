@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - NIFTY SuperTrend</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    <style>
+        .settings-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .settings-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .settings-section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-save {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        .btn-reset {
+            background: linear-gradient(45deg, #6c757d, #adb5bd);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        .settings-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <div class="container">
+            <!-- Header -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="settings-card">
+                        <div class="d-flex justify-content-between align-items-center p-3">
+                            <div>
+                                <h2 class="mb-1"><i class="fas fa-cog me-2"></i>Settings</h2>
+                                <p class="text-muted mb-0">Configure your trading preferences and system settings</p>
+                            </div>
+                            <div class="text-end">
+                                <a href="/" class="btn btn-outline-primary">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Settings Menu -->
+                <div class="col-lg-3">
+                    <div class="settings-card">
+                        <h5 class="mb-3"><i class="fas fa-list me-2"></i>Settings Menu</h5>
+                        <div class="list-group" id="settingsMenu">
+                            <button class="list-group-item list-group-item-action active" data-section="trading">
+                                <i class="fas fa-chart-line me-2"></i>Trading Settings
+                            </button>
+                            <button class="list-group-item list-group-item-action" data-section="risk">
+                                <i class="fas fa-shield-alt me-2"></i>Risk Management
+                            </button>
+                            <button class="list-group-item list-group-item-action" data-section="notifications">
+                                <i class="fas fa-bell me-2"></i>Notifications
+                            </button>
+                            <button class="list-group-item list-group-item-action" data-section="system">
+                                <i class="fas fa-server me-2"></i>System Settings
+                            </button>
+                            <button class="list-group-item list-group-item-action" data-section="brokers">
+                                <i class="fas fa-university me-2"></i>Broker Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Content -->
+                <div class="col-lg-9">
+                    <div class="settings-card">
+                        <!-- Trading Settings -->
+                        <div class="settings-section" id="trading-settings">
+                            <h5 class="mb-4">
+                                <span class="settings-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </span>
+                                Trading Settings
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Symbol</label>
+                                        <select class="form-select" id="currentSymbol">
+                                            <option value="NIFTY">NIFTY 50</option>
+                                            <option value="BANKNIFTY">BANK NIFTY</option>
+                                            <option value="FINNIFTY">FIN NIFTY</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Timeframe</label>
+                                        <select class="form-select" id="currentTimeframe">
+                                            <option value="5m">5 Minutes</option>
+                                            <option value="15m">15 Minutes</option>
+                                            <option value="30m">30 Minutes</option>
+                                            <option value="1h">1 Hour</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">ATR Period</label>
+                                        <input type="number" class="form-control" id="atrPeriod" min="1" max="50" value="14">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">ATR Multiplier</label>
+                                        <input type="number" class="form-control" id="atrMultiplier" min="0.1" max="5" step="0.1" value="2.0">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Default Quantity</label>
+                                <input type="number" class="form-control" id="defaultQuantity" min="1" value="1">
+                            </div>
+                        </div>
+
+                        <!-- Risk Management -->
+                        <div class="settings-section" id="risk-settings" style="display: none;">
+                            <h5 class="mb-4">
+                                <span class="settings-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </span>
+                                Risk Management
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Max Trades Per Day</label>
+                                        <input type="number" class="form-control" id="maxTradesPerDay" min="1" max="100" value="5">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Max Loss Per Trade (₹)</label>
+                                        <input type="number" class="form-control" id="maxLossPerTrade" min="100" value="1000">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Daily Loss Limit (₹)</label>
+                                        <input type="number" class="form-control" id="dailyLossLimit" min="1000" value="5000">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Stop Loss (%)</label>
+                                        <input type="number" class="form-control" id="stopLossPercent" min="0.1" max="10" step="0.1" value="2.0">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enableRiskManagement">
+                                    <label class="form-check-label" for="enableRiskManagement">
+                                        Enable Risk Management
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notifications -->
+                        <div class="settings-section" id="notification-settings" style="display: none;">
+                            <h5 class="mb-4">
+                                <span class="settings-icon">
+                                    <i class="fas fa-bell"></i>
+                                </span>
+                                Notifications
+                            </h5>
+
+                            <div class="form-group">
+                                <h6>Signal Notifications</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="signalBuyNotify">
+                                    <label class="form-check-label" for="signalBuyNotify">
+                                        Notify on BUY signals
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="signalSellNotify">
+                                    <label class="form-check-label" for="signalSellNotify">
+                                        Notify on SELL signals
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <h6>Trade Notifications</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="tradeExecutionNotify">
+                                    <label class="form-check-label" for="tradeExecutionNotify">
+                                        Notify on trade execution
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="tradeClosureNotify">
+                                    <label class="form-check-label" for="tradeClosureNotify">
+                                        Notify on trade closure
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <h6>System Notifications</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="errorNotify">
+                                    <label class="form-check-label" for="errorNotify">
+                                        Notify on errors
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="dailySummaryNotify">
+                                    <label class="form-check-label" for="dailySummaryNotify">
+                                        Daily summary notification
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Settings -->
+                        <div class="settings-section" id="system-settings" style="display: none;">
+                            <h5 class="mb-4">
+                                <span class="settings-icon">
+                                    <i class="fas fa-server"></i>
+                                </span>
+                                System Settings
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Log Level</label>
+                                        <select class="form-select" id="logLevel">
+                                            <option value="DEBUG">Debug</option>
+                                            <option value="INFO">Info</option>
+                                            <option value="WARNING">Warning</option>
+                                            <option value="ERROR">Error</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Data Refresh Interval (seconds)</label>
+                                        <input type="number" class="form-control" id="refreshInterval" min="30" max="300" value="300">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Data Storage Path</label>
+                                <input type="text" class="form-control" id="dataPath" value="./data/">
+                            </div>
+
+                            <div class="form-group">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="autoStart">
+                                    <label class="form-check-label" for="autoStart">
+                                        Auto-start monitoring on application launch
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Broker Settings -->
+                        <div class="settings-section" id="broker-settings" style="display: none;">
+                            <h5 class="mb-4">
+                                <span class="settings-icon">
+                                    <i class="fas fa-university"></i>
+                                </span>
+                                Broker Settings
+                            </h5>
+
+                            <div class="form-group">
+                                <label class="form-label">Default Broker</label>
+                                <select class="form-select" id="defaultBroker">
+                                    <option value="KITE">Zerodha Kite</option>
+                                    <option value="DHAN">Dhan</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <h6>Order Settings</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="autoSquareOff">
+                                    <label class="form-check-label" for="autoSquareOff">
+                                        Auto square-off positions at market close
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="marketOrdersOnly">
+                                    <label class="form-check-label" for="marketOrdersOnly">
+                                        Use market orders only
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Order Timeout (seconds)</label>
+                                <input type="number" class="form-control" id="orderTimeout" min="10" max="300" value="60">
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <button class="btn btn-reset" onclick="resetSettings()">
+                                <i class="fas fa-undo me-2"></i>Reset to Defaults
+                            </button>
+                            <button class="btn btn-save" onclick="saveSettings()">
+                                <i class="fas fa-save me-2"></i>Save Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/trading.js') }}"></script>
+    <script>
+        let currentSettings = {};
+
+        // Load current settings
+        function loadCurrentSettings() {
+            // Load symbols
+            fetch('/api/symbols')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('currentSymbol').value = data.current;
+                });
+
+            // Load timeframes
+            fetch('/api/timeframes')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('currentTimeframe').value = data.current;
+                });
+
+            // Load trading status
+            fetch('/api/trading-status')
+                .then(response => response.json())
+                .then(data => {
+                    // Update UI based on current settings
+                    // This would typically load from a settings file or database
+                    loadDefaultSettings();
+                });
+        }
+
+        function loadDefaultSettings() {
+            // Set default values (in a real app, these would come from config/settings)
+            document.getElementById('atrPeriod').value = '14';
+            document.getElementById('atrMultiplier').value = '2.0';
+            document.getElementById('defaultQuantity').value = '1';
+            document.getElementById('maxTradesPerDay').value = '5';
+            document.getElementById('maxLossPerTrade').value = '1000';
+            document.getElementById('dailyLossLimit').value = '5000';
+            document.getElementById('stopLossPercent').value = '2.0';
+            document.getElementById('logLevel').value = 'INFO';
+            document.getElementById('refreshInterval').value = '300';
+            document.getElementById('dataPath').value = './data/';
+            document.getElementById('defaultBroker').value = 'KITE';
+            document.getElementById('orderTimeout').value = '60';
+
+            // Set checkbox defaults
+            document.getElementById('enableRiskManagement').checked = true;
+            document.getElementById('signalBuyNotify').checked = true;
+            document.getElementById('signalSellNotify').checked = true;
+            document.getElementById('tradeExecutionNotify').checked = true;
+            document.getElementById('tradeClosureNotify').checked = true;
+            document.getElementById('errorNotify').checked = true;
+            document.getElementById('dailySummaryNotify').checked = false;
+            document.getElementById('autoStart').checked = true;
+            document.getElementById('autoSquareOff').checked = false;
+            document.getElementById('marketOrdersOnly').checked = false;
+        }
+
+        function saveSettings() {
+            const settings = {
+                trading: {
+                    symbol: document.getElementById('currentSymbol').value,
+                    timeframe: document.getElementById('currentTimeframe').value,
+                    atrPeriod: document.getElementById('atrPeriod').value,
+                    atrMultiplier: document.getElementById('atrMultiplier').value,
+                    defaultQuantity: document.getElementById('defaultQuantity').value
+                },
+                risk: {
+                    maxTradesPerDay: document.getElementById('maxTradesPerDay').value,
+                    maxLossPerTrade: document.getElementById('maxLossPerTrade').value,
+                    dailyLossLimit: document.getElementById('dailyLossLimit').value,
+                    stopLossPercent: document.getElementById('stopLossPercent').value,
+                    enableRiskManagement: document.getElementById('enableRiskManagement').checked
+                },
+                notifications: {
+                    signalBuyNotify: document.getElementById('signalBuyNotify').checked,
+                    signalSellNotify: document.getElementById('signalSellNotify').checked,
+                    tradeExecutionNotify: document.getElementById('tradeExecutionNotify').checked,
+                    tradeClosureNotify: document.getElementById('tradeClosureNotify').checked,
+                    errorNotify: document.getElementById('errorNotify').checked,
+                    dailySummaryNotify: document.getElementById('dailySummaryNotify').checked
+                },
+                system: {
+                    logLevel: document.getElementById('logLevel').value,
+                    refreshInterval: document.getElementById('refreshInterval').value,
+                    dataPath: document.getElementById('dataPath').value,
+                    autoStart: document.getElementById('autoStart').checked
+                },
+                broker: {
+                    defaultBroker: document.getElementById('defaultBroker').value,
+                    autoSquareOff: document.getElementById('autoSquareOff').checked,
+                    marketOrdersOnly: document.getElementById('marketOrdersOnly').checked,
+                    orderTimeout: document.getElementById('orderTimeout').value
+                }
+            };
+
+            // In a real application, this would save to a backend API
+            // For now, we'll just show a success message
+            alert('✅ Settings saved successfully! (This is a demo - actual saving would require backend implementation)');
+
+            // Update symbol and timeframe if changed
+            if (settings.trading.symbol !== document.querySelector('#currentSymbol option:checked').text) {
+                fetch('/api/change-symbol', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbol: settings.trading.symbol })
+                });
+            }
+
+            if (settings.trading.timeframe !== document.querySelector('#currentTimeframe option:checked').text) {
+                fetch('/api/change-timeframe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ timeframe: settings.trading.timeframe })
+                });
+            }
+        }
+
+        function resetSettings() {
+            if (confirm('Are you sure you want to reset all settings to defaults? This action cannot be undone.')) {
+                loadDefaultSettings();
+                alert('✅ Settings reset to defaults!');
+            }
+        }
+
+        // Settings menu navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuButtons = document.querySelectorAll('#settingsMenu button');
+            const sections = ['trading-settings', 'risk-settings', 'notification-settings', 'system-settings', 'broker-settings'];
+
+            menuButtons.forEach((button, index) => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    menuButtons.forEach(btn => btn.classList.remove('active'));
+
+                    // Add active class to clicked button
+                    this.classList.add('active');
+
+                    // Hide all sections
+                    sections.forEach(section => {
+                        document.getElementById(section).style.display = 'none';
+                    });
+
+                    // Show selected section
+                    document.getElementById(sections[index]).style.display = 'block';
+                });
+            });
+
+            // Load current settings
+            loadCurrentSettings();
+        });
+    </script>
+</body>
+</html>

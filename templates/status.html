@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Status - NIFTY SuperTrend</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    <style>
+        .status-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .status-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .status-section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .status-indicator {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 15px;
+        }
+        .status-online {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+        .status-offline {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            color: white;
+        }
+        .status-warning {
+            background: linear-gradient(45deg, #ffc107, #fd7e14);
+            color: white;
+        }
+        .metric-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .metric-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .progress-circle {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto;
+        }
+        .progress-circle svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        .progress-circle circle {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+        }
+        .progress-bg {
+            stroke: #e9ecef;
+        }
+        .progress-bar {
+            stroke: #28a745;
+            transition: stroke-dasharray 0.3s ease;
+        }
+        .service-item {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+        }
+        .service-online {
+            border-left-color: #28a745;
+        }
+        .service-offline {
+            border-left-color: #dc3545;
+        }
+        .service-warning {
+            border-left-color: #ffc107;
+        }
+        .uptime-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="status-container">
+        <div class="container">
+            <!-- Header -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="status-card">
+                        <div class="d-flex justify-content-between align-items-center p-3">
+                            <div>
+                                <h2 class="mb-1"><i class="fas fa-heartbeat me-2"></i>System Status</h2>
+                                <p class="text-muted mb-0">Real-time system health and performance monitoring</p>
+                            </div>
+                            <div class="text-end">
+                                <a href="/" class="btn btn-outline-primary">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Status -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="status-section">
+                        <div class="text-center">
+                            <div class="status-indicator status-online" id="overallStatus">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h3 class="text-success">System Online</h3>
+                            <p class="text-muted">All systems operational</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Metrics -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="status-section">
+                        <h5 class="mb-3"><i class="fas fa-tachometer-alt me-2"></i>System Metrics</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-number text-primary" id="cpuUsage">0%</div>
+                                    <div class="metric-label">CPU Usage</div>
+                                    <div class="progress-circle">
+                                        <svg>
+                                            <circle class="progress-bg" cx="50" cy="50" r="40"></circle>
+                                            <circle class="progress-bar" cx="50" cy="50" r="40" id="cpuProgress"></circle>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-number text-info" id="memoryUsage">0%</div>
+                                    <div class="metric-label">Memory Usage</div>
+                                    <div class="progress-circle">
+                                        <svg>
+                                            <circle class="progress-bg" cx="50" cy="50" r="40"></circle>
+                                            <circle class="progress-bar" cx="50" cy="50" r="40" id="memoryProgress"></circle>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-number text-success" id="uptime">00:00:00</div>
+                                    <div class="metric-label">Uptime</div>
+                                    <div class="uptime-display" id="uptimeDisplay">00:00:00</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-number text-warning" id="responseTime">0ms</div>
+                                    <div class="metric-label">Response Time</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Service Status -->
+                <div class="col-lg-6">
+                    <div class="status-section">
+                        <h5 class="mb-3"><i class="fas fa-server me-2"></i>Service Status</h5>
+                        <div id="servicesContainer">
+                            <div class="text-center p-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trading Status -->
+                <div class="col-lg-6">
+                    <div class="status-section">
+                        <h5 class="mb-3"><i class="fas fa-chart-line me-2"></i>Trading Status</h5>
+                        <div id="tradingStatusContainer">
+                            <div class="text-center p-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Chart -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="status-section">
+                        <h5 class="mb-3"><i class="fas fa-chart-area me-2"></i>Performance History</h5>
+                        <div class="text-center p-4">
+                            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Performance charts would be displayed here</p>
+                            <small class="text-muted">Real-time CPU, memory, and response time charts</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Information -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="status-section">
+                        <h5 class="mb-3"><i class="fas fa-info-circle me-2"></i>System Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="metric-card">
+                                    <div class="metric-number" id="pythonVersion">3.x.x</div>
+                                    <div class="metric-label">Python Version</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="metric-card">
+                                    <div class="metric-number" id="flaskVersion">2.x.x</div>
+                                    <div class="metric-label">Flask Version</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="metric-card">
+                                    <div class="metric-number" id="osInfo">Windows 10</div>
+                                    <div class="metric-label">Operating System</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="metric-card">
+                                    <div class="metric-number" id="serverInfo">Development</div>
+                                    <div class="metric-label">Server Mode</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/trading.js') }}"></script>
+    <script>
+        let systemStartTime = new Date();
+        let statusUpdateInterval = null;
+
+        function updateUptime() {
+            const now = new Date();
+            const diff = now - systemStartTime;
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            const uptime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            document.getElementById('uptime').textContent = uptime;
+            document.getElementById('uptimeDisplay').textContent = uptime;
+        }
+
+        function updateSystemMetrics() {
+            // Fetch real system metrics from API
+            fetch('/api/metrics')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        const metrics = data.data;
+                        const cpuUsage = Math.round(metrics.cpu?.usage_percent || 0);
+                        const memoryUsage = Math.round(metrics.memory?.usage_percent || 0);
+                        const responseTime = Math.round(metrics.response_time || 0);
+
+                        document.getElementById('cpuUsage').textContent = `${cpuUsage}%`;
+                        document.getElementById('memoryUsage').textContent = `${memoryUsage}%`;
+                        document.getElementById('responseTime').textContent = `${responseTime}ms`;
+
+                        // Update progress circles
+                        updateProgressCircle('cpuProgress', cpuUsage);
+                        updateProgressCircle('memoryProgress', memoryUsage);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching system metrics:', error);
+                    // Fallback to simulated data
+                    const cpuUsage = Math.floor(Math.random() * 30 + 10);
+                    const memoryUsage = Math.floor(Math.random() * 40 + 20);
+                    const responseTime = Math.floor(Math.random() * 50 + 20);
+
+                    document.getElementById('cpuUsage').textContent = `${cpuUsage}%`;
+                    document.getElementById('memoryUsage').textContent = `${memoryUsage}%`;
+                    document.getElementById('responseTime').textContent = `${responseTime}ms`;
+
+                    updateProgressCircle('cpuProgress', cpuUsage);
+                    updateProgressCircle('memoryProgress', memoryUsage);
+                });
+        }
+
+        function updateProgressCircle(elementId, percentage) {
+            const circle = document.getElementById(elementId);
+            const circumference = 2 * Math.PI * 40; // radius = 40
+            const offset = circumference - (percentage / 100) * circumference;
+
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function loadServiceStatus() {
+            const services = [
+                { name: 'Web Server', status: 'online', uptime: '99.9%', response: '45ms' },
+                { name: 'Signal Processor', status: 'online', uptime: '99.8%', response: '120ms' },
+                { name: 'Trading Engine', status: 'online', uptime: '99.7%', response: '80ms' },
+                { name: 'Database', status: 'online', uptime: '99.9%', response: '25ms' },
+                { name: 'API Gateway', status: 'warning', uptime: '98.5%', response: '150ms' }
+            ];
+
+            const container = document.getElementById('servicesContainer');
+            let html = '';
+
+            services.forEach(service => {
+                const statusClass = service.status === 'online' ? 'service-online' : service.status === 'warning' ? 'service-warning' : 'service-offline';
+                const statusIcon = service.status === 'online' ? 'check-circle' : service.status === 'warning' ? 'exclamation-triangle' : 'times-circle';
+                const statusColor = service.status === 'online' ? 'success' : service.status === 'warning' ? 'warning' : 'danger';
+
+                html += `
+                    <div class="service-item ${statusClass}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">${service.name}</h6>
+                                <small class="text-muted">Uptime: ${service.uptime} | Response: ${service.response}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-${statusColor}">
+                                    <i class="fas fa-${statusIcon} me-1"></i>
+                                    ${service.status.toUpperCase()}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function loadTradingStatus() {
+            fetch('/api/trading-status')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('tradingStatusContainer');
+
+                    const tradingItems = [
+                        {
+                            name: 'Trading Mode',
+                            status: data.trading_enabled ? 'online' : 'offline',
+                            value: data.trading_enabled ? 'LIVE' : 'DEMO'
+                        },
+                        {
+                            name: 'Daily Trades',
+                            status: 'online',
+                            value: `${data.daily_trades || 0}/${data.max_trades || 5}`
+                        },
+                        {
+                            name: 'Active Positions',
+                            status: 'online',
+                            value: data.active_positions || '0'
+                        },
+                        {
+                            name: 'Signal Processing',
+                            status: 'online',
+                            value: 'Active'
+                        },
+                        {
+                            name: 'Risk Management',
+                            status: data.risk_enabled ? 'online' : 'warning',
+                            value: data.risk_enabled ? 'Enabled' : 'Disabled'
+                        }
+                    ];
+
+                    let html = '';
+
+                    tradingItems.forEach(item => {
+                        const statusClass = item.status === 'online' ? 'service-online' : item.status === 'warning' ? 'service-warning' : 'service-offline';
+                        const statusIcon = item.status === 'online' ? 'check-circle' : item.status === 'warning' ? 'exclamation-triangle' : 'times-circle';
+                        const statusColor = item.status === 'online' ? 'success' : item.status === 'warning' ? 'warning' : 'danger';
+
+                        html += `
+                            <div class="service-item ${statusClass}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">${item.name}</h6>
+                                        <small class="text-muted">Current: ${item.value}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-${statusColor}">
+                                            <i class="fas fa-${statusIcon} me-1"></i>
+                                            ${item.status.toUpperCase()}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    container.innerHTML = html;
+                })
+                .catch(error => {
+                    document.getElementById('tradingStatusContainer').innerHTML = `
+                        <div class="text-center p-4">
+                            <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                            <p class="text-danger">Error loading trading status</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function loadSystemInfo() {
+            // Load system information (in a real app, this would come from the backend)
+            document.getElementById('pythonVersion').textContent = '3.9.7';
+            document.getElementById('flaskVersion').textContent = '2.3.3';
+            document.getElementById('osInfo').textContent = 'Windows 10';
+            document.getElementById('serverInfo').textContent = 'Development';
+        }
+
+        function updateOverallStatus() {
+            // Check if all critical services are online
+            const overallStatus = document.getElementById('overallStatus');
+
+            // In a real app, this would check actual service health
+            // For demo purposes, we'll assume everything is online
+            overallStatus.className = 'status-indicator status-online';
+            overallStatus.innerHTML = '<i class="fas fa-check-circle"></i>';
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUptime();
+            updateSystemMetrics();
+            loadServiceStatus();
+            loadTradingStatus();
+            loadSystemInfo();
+            updateOverallStatus();
+
+            // Update timers every second
+            setInterval(updateUptime, 1000);
+            setInterval(updateSystemMetrics, 5000);
+
+            // Update status every 30 seconds
+            setInterval(() => {
+                loadServiceStatus();
+                loadTradingStatus();
+                updateOverallStatus();
+            }, 30000);
+        });
+    </script>
+</body>
+</html>

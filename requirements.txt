@@ -1,0 +1,25 @@
+# Core Application Framework
+flask
+flask-sock
+gunicorn
+
+# Data Analysis and Numerics
+pandas
+numpy
+yfinance
+
+# Broker APIs
+kiteconnect-py
+dhanhq
+
+# System Utilities
+psutil
+requests
+python-dotenv
+
+# Development & Testing
+pytest
+pytest-cov
+requests-mock
+flake8
+black
